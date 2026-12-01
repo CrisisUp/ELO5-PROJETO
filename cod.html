@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ELO5 System · Gêmeo digital v2.0 beta</title>
+<style>
+:root{--bg:#0b1222;--pn:#111a2e;--ln:#22345a;--tx:#dbe6f5;--mu:#8195b4;--ac:#1fd6a4;--wa:#f5b942;--er:#ff5d6c;--bl:#4aa8ff;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:14px/1.35 "Segoe UI",system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto;gap:10px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+header{display:flex;align-items:center;gap:14px}
+.logo{font-weight:800;font-size:22px;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.logo i{width:22px;height:22px;border:3px solid var(--ac);border-radius:50%;display:inline-block;box-shadow:0 0 12px #1fd6a455}
+.logo span{color:var(--mu);font-weight:500;font-size:15px}
+header .sp{flex:1}.chip{border:1px solid var(--ln);border-radius:20px;padding:3px 12px;color:var(--mu)}
+.chip.live{color:var(--ac);border-color:#1fd6a466}.chip.bad{color:var(--er);border-color:#ff5d6c66}
+main{display:grid;grid-template-columns:1fr 390px;gap:10px;min-height:0}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:10px}
+.scene{position:relative;overflow:hidden;padding:0}.scene svg{width:100%;height:100%;display:block}
+.hud{position:absolute;left:10px;top:10px;display:grid;gap:6px}
+.hud div{background:#0b1222cc;border:1px solid var(--ln);border-radius:8px;padding:5px 10px;min-width:190px}
+.hud small{display:block;color:var(--mu);font-size:11px}.hud b{font-size:16px}.hud .wa b{color:var(--wa)}.hud .er b{color:var(--er)}
+#al{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:9px 18px;border-radius:10px;font-weight:700;display:none;max-width:70%;text-align:center}
+#al.er{background:#4a1520;border:1px solid var(--er);color:#ffd3d8;display:block}#al.wa{background:#46340c;border:1px solid var(--wa);color:#ffe7b0;display:block}
+aside{display:flex;flex-direction:column;gap:10px;min-height:0}
+h3{margin:0 0 6px;font-size:14px;font-weight:700}
+#who{display:grid;gap:4px}#who div{display:flex;justify-content:space-between;gap:8px;padding:3px 8px;border-left:4px solid;border-radius:4px;background:#0b1222}
+#who em{color:var(--mu);font-style:normal;font-size:12px}
+#lg{flex:1;min-height:0;display:flex;flex-direction:column}
+ul{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
+li{display:grid;grid-template-columns:62px 62px 1fr;gap:6px;padding:5px 0;border-bottom:1px solid #1a2744;font-size:13px}
+li time{color:var(--mu)}li b{font-size:12px}li code{grid-column:3;color:var(--mu);font-size:11px;word-break:break-all}
+li.ok b{color:var(--ac)}li.wa b{color:var(--wa)}li.er b{color:var(--er)}li.in b{color:var(--bl)}
+details summary{cursor:pointer;font-weight:700}table{width:100%;border-collapse:collapse;margin-top:6px}td,th{padding:3px 4px;text-align:left;font-size:13px;font-weight:400}
+footer{display:grid;gap:8px}
+.chain{display:flex;align-items:stretch;gap:4px}
+.nd{flex:1;background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:6px 8px;transition:.2s}.nd small{display:block;color:var(--mu);font-size:11px}
+.nd.on{border-color:var(--ac);box-shadow:0 0 14px #1fd6a466;background:#10302f}
+.ar{align-self:center;color:var(--mu)}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button{background:#16233d;color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--ac)}button:focus-visible{outline:2px solid var(--ac)}button.p{background:#12423a;border-color:var(--ac)}button.d{background:#3a1a22;border-color:#7a2a38}
+button.sel{outline:2px solid var(--bl)}.ctl label{color:var(--mu);margin-left:8px}
+.fl{fill:#0f1a30;stroke:#2a3d63}.gr{stroke:#18274a}.wl{fill:#0e182e;stroke:#2f4470}.wl2{fill:#0b1427;stroke:#2f4470}
+.rF{fill:#1b2a47;stroke:#4a6a9e}.rR{fill:#15223b;stroke:#3b5686}.rT{fill:#2a3f66;stroke:#4a6a9e}.rD{fill:#24385c;stroke:#6f93c9}.in{fill:#060c19;stroke:#3b5686}
+.gls{fill:#78c8ff14;stroke:#8cd2ff66}.pane{fill:#78c8ff26;stroke:#a0dcffcc;transition:transform .8s ease}
+#pl.open{transform:translate(-45px,-22.5px)}#pr.open{transform:translate(45px,22.5px)}
+.dev{fill:#0a0f1c;stroke:#6f93c9}.wh{fill:#e8eef8;stroke:#9db4d6}.led{fill:#1d2b4a;stroke:#6f93c9;transition:fill .2s}
+.led.g{fill:#1fd6a4;filter:drop-shadow(0 0 6px #1fd6a4)}.led.r{fill:#ff5d6c;filter:drop-shadow(0 0 6px #ff5d6c)}
+text{fill:#9db4d6;font-size:11px}.wfa{fill:none;stroke:var(--ac);stroke-width:2;opacity:0}#wf.tx .wfa{animation:wf .9s ease-out}
+@keyframes wf{0%{opacity:1}100%{opacity:0}}
+.nm{fill:#fff;font-size:12px;font-weight:700;stroke:#0b1222;stroke-width:3px;paint-order:stroke}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:1100px){main{grid-template-columns:1fr}.chain{flex-wrap:wrap}}
+
+:root{--bg:#0f1830;--pn:#16234a;--ln:#2a7391;--ac:#19d3b0;--tx:#e6eefc;--mu:#93a7cd}
+body{background:linear-gradient(#0e1730,#1c2543 50%,#0e1730);display:flex;flex-direction:column}
+footer{display:none}main,#Linfra{flex:1;min-height:0}
+.nav{padding:7px 18px;border:1px solid #2a8aa5;border-radius:18px;background:linear-gradient(90deg,#243b78,#2d4a8e);gap:16px}
+.lg{width:44px;height:24px}.bn{font-size:20px;line-height:.9}.bn small{display:block;font-size:10px;color:var(--ac)}
+#tabs button{background:none;border:0;border-radius:12px;padding:6px 14px;font-size:15px;color:#cfe0ff}#tabs .on{background:#ffffff1f;color:#fff;box-shadow:inset 0 -2px var(--ac)}
+.tb{display:flex;flex-wrap:wrap;gap:6px}.tb button{border-radius:14px}.tb .on{background:#12423a;border-color:var(--ac)}
+body.infra main{display:none}body:not(.infra) #Linfra{display:none}
+.pop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(780px,92vw);max-height:82vh;overflow:auto;background:#111c3c;border:1px solid var(--ac);border-radius:14px;padding:14px 16px;z-index:30;box-shadow:0 24px 70px #000b;display:none}
+.pop h2{margin:0 0 8px;color:var(--ac);font-size:17px}.pop h3{margin:10px 0 4px;font-size:14px}.x{position:absolute;right:10px;top:8px}
+.ser{background:#080e20;border:1px solid var(--ln);border-radius:8px;padding:8px;font:12px/1.45 Consolas,monospace;max-height:210px;overflow:auto;white-space:pre-wrap;margin:6px 0}
+.ok{color:var(--ac)}.no{color:var(--er)}.mu{color:var(--mu)}select{background:#16233d;color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:4px}
+.pg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}.pt{border:2px solid;border-radius:8px;padding:4px 6px;background:#0b1428;font-size:12px}.pt small{display:block;color:var(--mu);font-size:10px}
+.scene.crit{animation:pu 1s infinite}@keyframes pu{50%{box-shadow:inset 0 0 90px #ff5d6ccc}}
+.flr{cursor:pointer}.flr:hover polygon{filter:brightness(1.7)}
+.vpn{fill:none;stroke:var(--ac);stroke-width:2.5;stroke-dasharray:8 6;animation:dsh 1s linear infinite}.vpn.off{stroke:var(--er);animation:none}@keyframes dsh{to{stroke-dashoffset:-14}}
+.bt{fill:#e6eefc;font-size:15px;font-weight:700}.ft{fill:#e6eefc;font-size:11px}
+
+.dk{position:relative;height:500px;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#102a52,#1b6b72 60%,#0e1730);border:1px solid var(--ln)}
+.ic{position:absolute;width:84px;text-align:center;font-size:12px;cursor:pointer;color:#fff;padding:4px;text-shadow:0 1px 3px #000}.ic i{display:block;font-style:normal;font-size:30px}.ic:hover{background:#ffffff22;border-radius:8px}
+.wn{position:absolute;left:120px;top:18px;right:18px;max-height:390px;overflow:auto;background:#0f1a36;border:1px solid var(--ac);border-radius:8px;box-shadow:0 10px 30px #000a}
+.wn h4{margin:0;padding:6px 10px;background:#1d3a66;display:flex;justify-content:space-between;font-size:13px}.wn .b{padding:10px}
+.tk{position:absolute;left:0;right:0;bottom:0;height:40px;background:#0a1226ee;display:flex;align-items:center;gap:14px;padding:0 12px;font-size:12px}
+</style></head><body>
+<header class="nav"><svg class="lg" viewBox="0 0 44 24"><ellipse cx="14" cy="12" rx="11" ry="9" fill="none" stroke="#e8eef8" stroke-width="3.5"/><ellipse cx="28" cy="12" rx="11" ry="9" fill="none" stroke="#19d3b0" stroke-width="3.5"/></svg><b class="bn">ELO5<small>SYSTEM</small></b><nav id="tabs"><button data-l="infra">Infraestrutura</button><button data-l="iot">IoT / Logs</button></nav><span class="sp"></span><span class="chip live" id="md">Simulação manual</span><span class="chip" id="ac">Ocorrências: 0</span><span class="chip" id="ck">--:--:--</span></header><div id="tb" class="tb"></div>
+<main>
+<section class="pn scene"><svg id="sv" viewBox="0 0 800 620" preserveAspectRatio="xMidYMid meet"></svg>
+<div class="hud"><div><small>Temperatura do rack (DHT22)</small><b id="hT"></b></div><div><small>Umidade</small><b id="hH"></b></div><div><small>Porta do rack (MC-38)</small><b id="hD"></b></div><div><small>Presença na sala (PIR)</small><b id="hP"></b></div><div><small>Perto do rack (ultrassônico)</small><b id="hU"></b></div></div>
+<div id="al"></div></section>
+<aside><div class="pn"><h3 id="wh">Na sala</h3><div id="who"></div></div>
+<details class="pn"><summary>Painel do admin · Marchetti</summary><table id="adm"></table></details>
+<div class="pn" id="lg"><h3>Registro de eventos (MQTT)</h3><ul id="L"></ul></div></aside></main>
+<footer><div class="chain" id="ch"></div>
+<div class="ctl" id="cs"></div><div class="ctl" id="sb"></div></footer>
+<script>
+const K=50,OX=340,OY=210,$=s=>document.querySelector(s),H=130;
+const P=(x,y,z=0)=>[OX+(x-y)*K,OY+(x+y)*K/2-z];
+const pt=a=>a.map(p=>P(...p).map(n=>n.toFixed(1)).join(',')).join(' ');
+const pl=(a,c,e='')=>`<polygon class="${c}" ${e} points="${pt(a)}"/>`;
+const ci=(x,y,z,r,c,e='')=>{const[a,b]=P(x,y,z);return `<circle class="${c}" ${e} cx="${a}" cy="${b}" r="${r}"/>`};
+const tx=(x,y,z,s)=>{const[a,b]=P(x,y,z);return `<text x="${a}" y="${b}" text-anchor="middle">${s}</text>`};
+let g='';
+g+=pl([[0,0],[8,0],[8,6],[0,6]],'fl');
+for(let i=1;i<8;i++)g+=`<polyline class="gr" fill="none" points="${pt([[i,0],[i,6]])}"/>`;
+for(let i=1;i<6;i++)g+=`<polyline class="gr" fill="none" points="${pt([[0,i],[8,i]])}"/>`;
+g+=pl([[0,0,0],[8,0,0],[8,0,H],[0,0,H]],'wl')+pl([[0,0,0],[0,6,0],[0,6,H],[0,0,H]],'wl2');
+// roteador IoT
+g+=pl([[0.1,2.6,82],[0.5,2.6,82],[0.5,3.6,82],[0.1,3.6,82]],'wh')+pl([[0.5,2.6,70],[0.5,3.6,70],[0.5,3.6,82],[0.5,2.6,82]],'wh')
+ +`<polyline stroke="#9db4d6" stroke-width="3" fill="none" points="${pt([[0.3,2.7,82],[0.3,2.7,100]])}"/><polyline stroke="#9db4d6" stroke-width="3" fill="none" points="${pt([[0.3,3.5,82],[0.3,3.5,100]])}"/>`
+ +ci(0.5,3.1,76,3,'led g')+tx(0.5,3.1,108,'Roteador Wi-Fi IoT')+`<g id="wf">${[10,18,26].map(r=>ci(0.3,3.1,100,r,'wfa')).join('')}</g>`;
+// rack
+g+=pl([[5.2,1,110],[6.4,1,110],[6.4,2.2,110],[5.2,2.2,110]],'rT')+pl([[6.4,1,0],[6.4,2.2,0],[6.4,2.2,110],[6.4,1,110]],'rR')
+ +pl([[5.2,2.2,0],[6.4,2.2,0],[6.4,2.2,110],[5.2,2.2,110]],'rF')
+ +`<g id="rkO" style="display:none">`+pl([[5.25,2.2,5],[6.35,2.2,5],[6.35,2.2,105],[5.25,2.2,105]],'in')
+ +pl([[5.5,2.2,30],[6.1,2.2,30],[6.1,2.2,44],[5.5,2.2,44]],'dev')+tx(5.8,2.2,22,'DHT22')
+ +pl([[5.5,2.2,68],[6.1,2.2,68],[6.1,2.2,88],[5.5,2.2,88]],'dev')+tx(5.8,2.2,95,'ESP32 em case')
+ +pl([[6.4,2.2,5],[6.4,3.3,5],[6.4,3.3,105],[6.4,2.2,105]],'rD')+`</g>`
+ +`<g id="rkC">`+pl([[5.25,2.2,5],[6.35,2.2,5],[6.35,2.2,105],[5.25,2.2,105]],'rD')+`</g>`
+ +pl([[5.3,2.2,55],[5.58,2.2,55],[5.58,2.2,80],[5.3,2.2,80]],'dev')+ci(5.44,2.2,47,4,'led','id="ledR"')+tx(5.44,2.2,86,'NFC')
+ +ci(5.6,2.2,100,5,'dev')+ci(6.05,2.2,100,5,'dev')+tx(5.82,2.2,112,'Ultrassônico')
+ +pl([[6.2,2.2,50],[6.36,2.2,50],[6.36,2.2,64],[6.2,2.2,64]],'wh')+`<text x="${P(6.5,2.2,57)[0]+2}" y="${P(6.5,2.2,57)[1]}">MC-38</text>`+tx(5.8,2.2,-12,'Rack 1');
+g+=`<g id="av"></g>`;
+// vidro, porta, leitor
+g+=pl([[0,6,0],[8,6,0],[8,6,H],[0,6,H]],'gls')+pl([[8,0,0],[8,6,0],[8,6,H],[8,0,H]],'gls');
+for(let i=2;i<8;i+=2)g+=`<polyline class="gr" stroke="#8cd2ff44" fill="none" points="${pt([[i,6,0],[i,6,H]])}"/>`;
+g+=`<g id="pl" class="">${pl([[1.6,6,0],[2.5,6,0],[2.5,6,118],[1.6,6,118]],'pane')}</g><g id="pr">${pl([[2.5,6,0],[3.4,6,0],[3.4,6,118],[2.5,6,118]],'pane')}</g>`
+ +ci(2.5,6,128,8,'wh')+tx(2.5,6,142,'Sensor PIR')
+ +pl([[4.5,6,52],[4.85,6,52],[4.85,6,82],[4.5,6,82]],'dev')+ci(4.67,6,46,4,'led','id="ledD"')+tx(4.67,6,88,'Leitor NFC')
+ +pl([[4.45,6,20],[4.9,6,20],[4.9,6,38],[4.45,6,38]],'dev')+tx(4.67,6,8,'ESP32 da sala')
+ +ci(1.1,6,60,7,'led r','id="btn"')+tx(1.1,6,74,'Saída');
+$('#sv').innerHTML=g;
+// dados
+const PP={mar:{n:'Marchetti',c:'#7cf0c4',sala:1,rack:0,k:'0B:7E:19:AC',r:'admin · gerência'},and:{n:'André',c:'#4aa8ff',sala:1,rack:1,k:'5A:11:C3:01',r:'TI · rack temporário'},adr:{n:'Adriel',c:'#ff9f5a',sala:1,rack:0,k:'7F:22:90:B4',r:'ajudante · só sala'},tha:{n:'Thiago',c:'#b58cff',sala:1,rack:0,k:'3C:48:E1:6D',r:'só sala'},pac:{n:'Pacheco',c:'#ffd166',sala:1,rack:1,k:'91:0A:5E:27',r:'TI · sala e rack'},cri:{n:'Cristiano',c:'#ff6b81',sala:0,rack:0,k:'D4:63:BB:F8',r:'cartão desativado',off:1}};
+const S={in:new Set(),reg:new Set(),rack:null,exit:null,t:24,h:50,heat:0,hot:0,near:0,pir:0,al:0,tick:0};
+let gen=0,auto=false,sel='and';const A={};
+const wait=ms=>{const q=gen;return new Promise(r=>setTimeout(()=>{if(q===gen)r()},ms))};
+const move=(id,x,y)=>{const a=A[id],q=gen;return new Promise(r=>{a.tx=x;a.ty=y;a.r=()=>{if(q===gen)r()}})};
+for(const id in PP){const p=PP[id],e=document.createElementNS('http://www.w3.org/2000/svg','g');
+ e.innerHTML=`<ellipse rx="13" ry="6" fill="#0006"/><rect x="-8" y="-40" width="16" height="30" rx="8" fill="${p.c}"/><circle cy="-46" r="9" fill="#f2d3b3"/><text class="nm" y="-62" text-anchor="middle">${p.n}</text>`;
+ e.style.display='none';$('#av').appendChild(e);A[id]={g:e,x:0,y:0,tx:0,ty:0,on:0,step:0,r:null}}
+const show=(id,dx=0)=>{const a=A[id];a.on=1;a.x=a.tx=2.0+dx+Math.random()*.6;a.y=a.ty=9.3;a.g.style.display=''};
+const hide=id=>{A[id].on=0;A[id].g.style.display='none'};
+// nós da rede
+const NS=[['ESP32','172.20.10.2–3'],['Roteador TP-Link','LAN 172.20.10.0/28 · WAN 172.23.46.98/30'],['SW-MATRIZ','VLAN 10 · IoT'],['Firewall Matriz','políticas e NAT'],['Servidor Debian 12','Mosquitto (MQTT) + API · VLAN 3'],['VPN com a AWS','túnel seguro'],['Banco de dados','AWS (simulado no Docker)']];
+$('#ch').innerHTML=NS.map((n,i)=>`<div class="nd"><b>${n[0]}</b><small>${n[1]}</small></div>`).join('<span class="ar">➜</span>');
+const N=[...document.querySelectorAll('.nd')];
+function flow(){N.forEach((n,i)=>{setTimeout(()=>n.classList.add('on'),i*230);setTimeout(()=>n.classList.remove('on'),i*230+520)});const w=$('#wf');w.classList.remove('tx');void w.getBoundingClientRect();w.classList.add('tx')}
+function pub(topic,pay,tag,cls,msg){const li=document.createElement('li');li.className=cls;
+ li.innerHTML=`<time>${new Date().toLocaleTimeString('pt-BR')}</time><b>${tag}</b><span>${msg}</span><code>${topic} ${JSON.stringify(pay)}</code>`;
+ $('#L').prepend(li);while($('#L').children.length>60)$('#L').lastChild.remove();flow()}
+let alT;function alertBox(m,c){S.al+=c==='er'?1:0;$('#ac').textContent='Ocorrências: '+S.al;$('#ac').className='chip'+(S.al?' bad':'');const a=$('#al');a.textContent=m;a.className=c;clearTimeout(alT);alT=setTimeout(()=>a.className='',4500)}
+const led=(k,c)=>{const e=$('#led'+k);e.setAttribute('class','led '+c);setTimeout(()=>e.setAttribute('class','led'),1500)};
+const door=o=>{$('#pl').classList.toggle('open',o);$('#pr').classList.toggle('open',o)};
+function setRack(o,id){S.rack=o?id:null;$('#rkO').style.display=o?'':'none';$('#rkC').style.display=o?'none':'';
+ pub('elo5/rack1/porta',{aberta:o,cartao:o?PP[id].k:null},'RACK',o?'wa':'ok',o?`Porta do rack aberta por ${PP[id].n}`:'Porta do rack fechada');hud()}
+// ações
+async function tapRoom(id,follow){const p=PP[id],a=A[id];if(!a.on)show(id);
+ if(S.in.has(id)){await move(id,3.9,5.3);
+  if(S.rack===id){led('D','r');alertBox(`Saída negada: ${p.n} deixou o rack aberto`,'er');pub('elo5/sala/saida',{cartao:p.k,resultado:'negado'},'OCORRÊNCIA','er',`Saída negada a ${p.n}: porta do rack aberta`);return false}
+  led('D','g');S.exit=id;pub('elo5/sala/saida',{cartao:p.k,resultado:'liberado'},'SAÍDA','in',`${p.n} passou o cartão para sair. Falta apertar o botão de saída`);return true}
+ await move(id,4.4,7.1);
+ if(!p.sala){led('D','r');pub('elo5/sala/acesso',{cartao:p.k,resultado:'negado'},'ACESSO','wa',`Entrada negada a ${p.n}: ${p.off?'cartão desativado pelo admin':'sem permissão para a sala'}`);alertBox(`Cartão recusado: ${p.n}`,'wa');await wait(900);await move(id,3.4,9.4);hide(id);return false}
+ led('D','g');pub('elo5/sala/acesso',{cartao:p.k,resultado:'autorizado'},'ACESSO','ok',`${p.n} entrou na sala`);
+ await move(id,2.5,7.1);door(true);if(follow){show(follow,.1);move(follow,2.5,7.6)}
+ await move(id,2.5,4.8);if(follow){await move(follow,2.5,5.6);S.in.add(follow)}S.in.add(id);S.reg.add(id);await wait(500);door(false);hud();return true}
+async function pressExit(id){const p=PP[id];if(S.exit!==id){pub('elo5/sala/botao',{cartao:p.k},'SAÍDA','wa','Botão de saída ignorado: o cartão não foi passado');return}
+ await move(id,1.5,5.3);$('#btn').setAttribute('class','led g');setTimeout(()=>$('#btn').setAttribute('class','led r'),600);
+ pub('elo5/sala/botao',{cartao:p.k,confirmado:true},'SAÍDA','ok',`${p.n} saiu da sala`);door(true);await move(id,2.5,5.2);await move(id,2.5,7.3);await move(id,2.5,9.4);door(false);
+ hide(id);S.in.delete(id);S.reg.delete(id);S.exit=null;hud()}
+async function tapRack(id){const p=PP[id];if(!S.in.has(id)){alertBox('Entre na sala primeiro','wa');return}
+ await move(id,5.8,3.4);
+ if(!S.reg.has(id)){led('R','r');alertBox(`Ocorrência: ${p.n} tentou abrir o rack sem entrada registrada na sala`,'er');pub('elo5/rack1/acesso',{cartao:p.k,resultado:'negado'},'OCORRÊNCIA','er',`Cartão de ${p.n} no rack sem registro de entrada na sala`);return}
+ if(!p.rack){led('R','r');pub('elo5/rack1/acesso',{cartao:p.k,resultado:'negado'},'RACK','wa',`Acesso ao rack negado a ${p.n}: sem permissão`);return}
+ led('R','g');pub('elo5/rack1/acesso',{cartao:p.k,resultado:'autorizado'},'RACK','ok',`Acesso ao rack liberado a ${p.n}`);await wait(600);setRack(true,id)}
+const closeRack=async()=>{if(S.rack)setRack(false,S.rack)};
+async function carona(id){show(id);await move(id,2.5,7.3);door(true);await move(id,2.5,4.8);S.in.add(id);await wait(400);door(false);hud()}
+// sensores
+function hud(){const T=S.t.toFixed(1).replace('.',',');$('#hT').textContent=T+' °C';$('#hH').textContent=Math.round(S.h)+' %';
+ $('#hT').parentNode.className=S.t>=30?'er':S.t>=27?'wa':'';$('#hD').textContent=S.rack?'Aberta':'Fechada';$('#hD').parentNode.className=S.rack?'wa':'';
+ const pir=S.in.size>0;$('#hP').textContent=pir?S.in.size+(S.in.size>1?' pessoas':' pessoa'):'Vazia';
+ let d=99,who='';for(const id of S.in){const a=A[id],q=Math.hypot(a.x-5.8,a.y-3.4);if(q<d){d=q}}
+ const near=d<1.7;$('#hU').textContent=near?Math.round(d*50)+' cm':'Ninguém';
+ if(pir!==S.pir){S.pir=pir;pub('elo5/sala/pir',{presenca:pir},'SENSOR','in',pir?'PIR: presença detectada na sala':'PIR: sala vazia')}
+ if(near!==S.near){S.near=near;pub('elo5/rack1/ultrassonico',{perto:near,cm:Math.round(d*50)},'SENSOR','in',near?`Ultrassônico: alguém a ${Math.round(d*50)} cm do rack`:'Ultrassônico: ninguém perto do rack')}
+ $('#wh').textContent=`Na sala · registradas ${S.reg.size} · detectadas ${S.in.size}`;
+ $('#who').innerHTML=Object.keys(PP).map(id=>{const p=PP[id],i=S.in.has(id),s=S.rack===id?'mexendo no rack':i?(S.reg.has(id)?'na sala':'na sala, sem registro'):'fora';return `<div style="border-color:${p.c}"><span>${p.n} <em>${p.r}</em></span><em>${s}</em></div>`}).join('')}
+setInterval(()=>{S.tick++;S.t=S.heat?S.t+.7:S.rack?S.t+.12:Math.max(24,S.t-.12);S.t=Math.min(S.t,40);S.h=50+(S.t-24)*-.4+Math.sin(S.tick/5);
+ if(S.t>=30&&!S.hot){S.hot=1;alertBox('Temperatura alta no rack: '+S.t.toFixed(1).replace('.',',')+' °C','er');pub('elo5/rack1/clima',{temp:+S.t.toFixed(1)},'OCORRÊNCIA','er','Temperatura acima do limite de 30 °C')}
+ if(S.t<28)S.hot=0;if(S.tick%6===0)pub('elo5/rack1/clima',{temp:+S.t.toFixed(1),umid:Math.round(S.h)},'SENSOR','in',`Clima do rack: ${S.t.toFixed(1).replace('.',',')} °C · ${Math.round(S.h)} %`);
+ hud();$('#ck').textContent=new Date().toLocaleTimeString('pt-BR')},1000);
+// animação
+let t0=performance.now();(function loop(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;
+ for(const id in A){const a=A[id];if(!a.on)continue;const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy),s=2.6*dt;
+  if(d>s){a.x+=dx/d*s;a.y+=dy/d*s;a.step+=dt}else{a.x=a.tx;a.y=a.ty;if(a.r){const f=a.r;a.r=null;f()}}
+  const[sx,sy]=P(a.x,a.y,0);a.g.setAttribute('transform',`translate(${sx.toFixed(1)},${(sy+(d>s?Math.sin(a.step*16)*2:0)).toFixed(1)})`)}
+ Object.keys(A).filter(i=>A[i].on).sort((i,j)=>A[i].x+A[i].y-A[j].x-A[j].y).forEach(i=>$('#av').appendChild(A[i].g));requestAnimationFrame(loop)})(t0);
+// cenários
+const SC={
+ ent:['Entrada autorizada',async()=>{await tapRoom('and')}],
+ neg:['Cartão recusado',async()=>{await tapRoom('cri')}],
+ rack:['Abrir o rack',async()=>{if(!S.in.has('and'))await tapRoom('and');await tapRack('and');await wait(2500);await closeRack()}],
+ sai:['Saída bloqueada',async()=>{if(!S.in.has('and'))await tapRoom('and');if(!S.in.has('adr'))await tapRoom('adr');await tapRack('and');await wait(1500);await tapRoom('and');await wait(2000);
+  await tapRoom('adr');await pressExit('adr');await wait(1500);await closeRack();await tapRoom('and');await pressExit('and')}],
+ int:['Carona sem cartão',async()=>{await tapRoom('pac','cri');await tapRack('cri');await wait(2500)}],
+ hot:['Superaquecimento',async()=>{S.heat=1;await wait(8000);S.heat=0}]};
+function clearState(){S.in.clear();S.reg.clear();S.rack=null;S.exit=null;S.heat=0;S.hot=0;S.t=24;S.h=50;door(false);$('#rkO').style.display='none';$('#rkC').style.display='';Object.keys(A).forEach(hide);hud()}
+function resetSim(){gen++;auto=false;clearState();$('#md').textContent='Simulação manual';pub('elo5/sistema',{reiniciado:true},'SISTEMA','in','Simulação reiniciada no estado padrão')}
+async function runAuto(){if(auto){auto=false;gen++;$('#md').textContent='Simulação manual';return}auto=true;const q=gen;$('#md').textContent='Modo automático';
+ while(auto&&q===gen){for(const k in SC){if(!(auto&&q===gen))return;await SC[k][1]();await wait(2200)}await wait(1500);clearState()}}
+$('#cs').innerHTML=Object.keys(SC).map(k=>`<button data-s="${k}" class="p">${SC[k][0]}</button>`).join('')+'<button id="au">Modo automático</button><button id="rs" class="d">Reiniciar</button>';
+$('#cs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)SC[b.dataset.s][1]();else if(b.id==='au')runAuto();else if(b.id==='rs')resetSim()};
+$('#sb').innerHTML='<span>Livre:</span>'+Object.keys(PP).map(id=>`<button data-p="${id}">${PP[id].n}</button>`).join('')+'<label>Ações:</label><button data-a="t">Passar cartão na porta</button><button data-a="x">Botão de saída</button><button data-a="r">Cartão no rack</button><button data-a="c">Fechar rack</button><button data-a="g">Entrar de carona</button><button data-a="h">Aquecer rack</button>';
+const mark=()=>document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('sel',b.dataset.p===sel));mark();
+$('#sb').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p){sel=b.dataset.p;mark();return}
+ ({t:()=>tapRoom(sel),x:()=>pressExit(sel),r:()=>tapRack(sel),c:closeRack,g:()=>carona(sel),h:()=>{S.heat=S.heat?0:1;b.classList.toggle('sel',!!S.heat)}})[b.dataset.a]()};
+$('#adm').innerHTML='<tr><th>Pessoa</th><th>Sala</th><th>Rack 1</th></tr>'+Object.keys(PP).map(id=>`<tr><td>${PP[id].n}</td><td><input type="checkbox" data-i="${id}" data-f="sala" ${PP[id].sala?'checked':''}></td><td><input type="checkbox" data-i="${id}" data-f="rack" ${PP[id].rack?'checked':''}></td></tr>`).join('');
+$('#adm').onchange=e=>{const i=e.target.dataset.i,f=e.target.dataset.f;if(!i)return;PP[i][f]=e.target.checked?1:0;pub('elo5/admin/permissoes',{cartao:PP[i].k,[f]:PP[i][f]},'ADMIN','wa',`Marchetti ${e.target.checked?'liberou':'removeu'} o acesso de ${PP[i].n} ${f==='sala'?'à sala':'ao rack 1'}`)};
+hud();pub('elo5/sistema',{pronto:true},'SISTEMA','ok','Sensores e leitores NFC online. Escolha um cenário ou use o modo livre');
+
+// ===== v2.0 beta =====
+const fmt=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
+const until=f=>new Promise(r=>{const q=gen,i=setInterval(()=>{if(q!==gen)clearInterval(i);else if(f()){clearInterval(i);r()}},300)});
+S.gr=null;S.crit=0;S.bz=0;
+$('.hud').insertAdjacentHTML('beforeend','<div><small>Buzzer</small><b id="hB">Silencioso</b></div><div id="hC" style="display:none"><b id="hCt"></b></div>');
+// buzzer
+let AC,bt,snd=1;document.addEventListener('click',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},{once:true});
+function beep(f,v){if(!snd||!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.11)}
+function buz(l,secs){clearInterval(bt);S.bz=l;const c=[null,[440,.03,2200],[700,.08,900],[1100,.2,300]][l];
+ $('#hB').textContent=['Silencioso','Nível 1 · baixo e espaçado','Nível 2 · médio','Nível 3 · alto e rápido'][l];$('#hB').parentNode.className=l>2?'er':l>1?'wa':'';
+ if(!c)return;beep(c[0],c[1]);bt=setInterval(()=>beep(c[0],c[1]),c[2]);if(secs)setTimeout(()=>{if(S.bz===l&&!S.crit)buz(0)},secs*1000)}
+const _ab=alertBox;alertBox=function(m,c){_ab(m,c);if(S.crit)return;if(/^Saída negada/.test(m))buz(1,8);else if(c==='er')buz(2,5)};
+const _tr=tapRack;tapRack=async function(id){if(S.crit){led('R','r');pub('elo5/rack1/acesso',{cartao:PP[id].k,resultado:'bloqueado'},'RACK','er','Leitor do rack em bloqueio: ocorrência crítica ativa');return}return _tr(id)};
+const _cl=clearState;clearState=function(){_cl();S.crit=0;S.gr=null;buz(0);$('.scene').classList.remove('crit')};
+// ocorrência crítica: presença sem cartão registrado
+function startCrit(){S.crit=Date.now();$('.scene').classList.add('crit');alertBox('OCORRÊNCIA CRÍTICA: presença na sala sem cartão registrado há 30 s','er');buz(3);
+ pub('elo5/sala/ocorrencia',{nivel:'critica',inicio:new Date().toISOString()},'OCORRÊNCIA','er','Crítica: o PIR indica presença e nenhum cartão está registrado. Leitores do rack bloqueados')}
+function endCrit(){const d=Math.round((Date.now()-S.crit)/1000);S.crit=0;$('.scene').classList.remove('crit');buz(0);
+ pub('elo5/sala/ocorrencia',{nivel:'critica',duracao_s:d},'OCORRÊNCIA','ok','Ocorrência crítica encerrada · duração '+fmt(d));alertBox('Ocorrência encerrada · duração '+fmt(d),'wa')}
+setInterval(()=>{const lone=S.in.size>0&&S.reg.size===0;
+ if(lone){if(S.gr===null)S.gr=30;else if(S.gr>0)S.gr--;if(S.gr===0&&!S.crit)startCrit()}else{S.gr=null;if(S.crit)endCrit()}
+ const c=$('#hC');c.style.display=S.crit||S.gr!==null?'':'none';c.className=S.crit?'er':'wa';
+ $('#hCt').textContent=S.crit?'Ocorrência crítica ativa · '+fmt(Math.round((Date.now()-S.crit)/1000)):S.gr!==null?'Verificando presença sem cartão · '+S.gr+' s':'';
+ if(PV)PV()},1000);
+async function forceOut(id){door(true);await move(id,2.5,5.2);await move(id,2.5,7.3);await move(id,2.5,9.4);door(false);hide(id);S.in.delete(id);hud()}
+SC.int=['Carona sem cartão',async()=>{await tapRoom('pac','cri');await wait(1500);await tapRoom('pac');await pressExit('pac');await until(()=>S.crit);await wait(9000);
+ await tapRoom('mar');await wait(800);await forceOut('cri');await tapRoom('mar');await pressExit('mar')}];
+// pop-ups
+let PV=null;
+function pop(t,h,live){let p=$('#pop');if(!p){p=document.createElement('div');p.id='pop';p.className='pop';document.body.appendChild(p)}
+ p.innerHTML='<button class="x" onclick="closePop()">✕</button><h2>'+t+'</h2><div id="pb">'+h+'</div>';p.style.display='block';p.style.width='';PV=live?()=>{if($('#pop').style.display==='block')$('#pb').innerHTML=live()}:null}
+function closePop(){const p=$('#pop');if(p)p.style.display='none';PV=null}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
+// ESPs
+const SER={porta:[],rack:[]};
+const SK={porta:`// ESP32 da porta (sala) · trecho
+if (nfc.lerCartao(uid)) mqtt.publish("elo5/sala/acesso", json(uid));
+if (saidaLiberada && botaoSaida) mqtt.publish("elo5/sala/botao", "{\\"confirmado\\":true}");
+bool presenca = digitalRead(PIN_PIR) == HIGH; // PIR sobre a porta
+digitalWrite(LED_VERDE, liberado); digitalWrite(LED_VERMELHO, !liberado);`,
+rack:`// ESP32 do rack (dentro da case) · trecho
+const int PIN_TRIG = 5;
+const int PIN_ECHO = 18;
+const int PIN_SENSOR_PORTA = 4;
+bool portaAberta = digitalRead(PIN_SENSOR_PORTA) == HIGH; // slide switch / MC-38
+float cm = lerHCSR04(PIN_TRIG, PIN_ECHO);
+float temp = dht.readTemperature();
+mqtt.publish("elo5/rack1/clima", payload);`};
+function ser(t,y){const k=/rack1/.test(t)?'rack':'porta';SER[k].push('[MQTT] '+t+' '+JSON.stringify(y));if(SER[k].length>30)SER[k].shift()}
+const T=id=>$(id).textContent;
+const espC=k=>pop('ESP32 '+(k==='rack'?'do rack':'da porta')+' · Console',()=>0||'',0)||pop('ESP32 '+(k==='rack'?'do rack':'da porta')+' · Console',`<pre class="ser">${SK[k]}</pre><h3>Monitor serial</h3><pre class="ser" id="sr">${SER[k].join('\n')}</pre>`,()=>`<pre class="ser">${SK[k]}</pre><h3>Monitor serial</h3><pre class="ser" id="sr">${SER[k].join('\n')}</pre>`);
+const espS=k=>{const R=k==='rack',rows=R?[['Ultrassônico HC-SR04','TRIG 5 · ECHO 18',()=>T('#hU')],['Slide switch (MC-38 na demo)','GPIO 4',()=>T('#hD')],['DHT22 (interno do rack)','GPIO (dados)',()=>T('#hT')+' · '+T('#hH')],['Leitor NFC RC522','SPI','—'],['LED verde / vermelho','GPIO','—']]:[['Leitor NFC RC522','SPI','—'],['Botão de saída','GPIO',()=>S.exit?'liberado':'travado'],['PIR sobre a porta','GPIO',()=>T('#hP')],['LED verde / vermelho','GPIO','—']];
+ const h=()=>'<table><tr><th>Sensor</th><th>Pino</th><th>Leitura agora</th></tr>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td class="mu">'+r[1]+'</td><td class="ok">'+(typeof r[2]==='function'?r[2]():r[2])+'</td></tr>').join('')+'</table><p class="mu">Rede: Wi-Fi do roteador IoT (172.20.10.0/28) → MQTT 1883 no Debian</p>';
+ pop('ESP32 '+(R?'do rack':'da porta')+' · Sensores',wire(k)+h(),()=>wire(k)+h())};
+// clique nas ESPs da cena
+$('#sv').insertAdjacentHTML('beforeend',[[4.67,6,29,'porta'],[5.8,2.2,78,'rack']].map(a=>{const[x,y]=P(a[0],a[1],a[2]);return `<circle cx="${x}" cy="${y}" r="20" fill="#19d3b0" fill-opacity=".001" style="cursor:pointer" onclick="espS('${a[3]}')"/>`}).join(''));
+function popSC(){pop('Cenários',Object.keys(SC).map(k=>`<button class="p" onclick="closePop();SC['${k}'][1]()">${SC[k][0]}</button>`).join(' ')+'<p class="mu">A carona leva cerca de 1 minuto: 30 s de verificação, ocorrência crítica, chegada do Marchetti.</p>')}
+// ===== infraestrutura =====
+const VC={3:'#19d3b0',5:'#4aa8ff',8:'#b58cff',10:'#ffb347'},NETS={M:{3:['172.23.46.',0],5:['172.23.46.',32],8:['172.23.46.',64],10:['172.23.46.',96]},F:{5:['172.23.16.',0],8:['172.23.16.',32],10:['172.23.16.',64]}};
+let DEV,POL,VPN,FWL,DB=[],SITE='M',CUR='M-TI-1';
+function initInfra(){DEV=[];[['M','TI',3,8,0],['M','COL',4,4,1],['F','TI',2,8,0],['F','COL',2,4,1]].forEach(([s,n,c,p0,fl])=>{for(let i=1;i<=c;i++)DEV.push({id:s+'-'+n+'-'+i,s,fl,n:i,port:p0+i-1})});
+ POL=[[1,'TI → Servidores (ESXi, AD e Debian)',[8],['ad','esxi','deb']],[2,'Colaboradores → AD e arquivos (SMB 445)',[5],['ad']],[3,'TI → Console do firewall',[8],['fw']],[4,'TI e colaboradores → Gateway (ICMP e DNS)',[5,8],['gw']],[5,'TI e colaboradores → Internet (filtro web)',[5,8],['net']],[6,'TI matriz ↔ TI filial (RDP 3389 e SSH 22)',[8],['rem']],[7,'Servidores → AWS (VPN IPsec, endpoint privado)',[3],['aws']],[8,'IoT → Debian (MQTT 1883), sem internet e sem outras VLANs',[10],['mqtt']]].map(a=>({id:a[0],n:a[1],v:a[2],d:a[3],h:0,on:1}));VPN=1;FWL=[];DB=[]}
+initInfra();
+const vlanOf=d=>{const p=d.port;return p<=3?(d.s==='M'?3:0):p<=7?5:p<=10?8:p===11?10:0};
+const lease=d=>{const v=vlanOf(d);if(v===5||v===8){const n=NETS[d.s][v];return n[0]+(n[1]+10+d.n)}return null};
+const TS=[['Ping no gateway (firewall)','gw'],['Logon no domínio · Kerberos 88 e LDAP 389','ad'],['Arquivos do AD · SMB 445','ad'],['Painel do ESXi · HTTPS 443','esxi'],['Site de logs · HTTPS 443','deb'],['Console do firewall · HTTPS 443','fw'],['Internet · HTTPS 443','net'],['Acesso remoto ao TI da outra unidade · RDP 3389','rem']];
+function test(i){const d=DEV.find(x=>x.id===CUR),[lb,k]=TS[i],v=vlanOf(d),ip=lease(d);let r;
+ if(!v)r=['no','porta sem VLAN: sem rede'];else if(!ip)r=['no','sem IP: a VLAN '+v+' usa reserva por MAC e este equipamento não está cadastrado'];
+ else{const far=(d.s==='F'&&['ad','esxi','deb'].includes(k))||k==='rem';
+  if(far&&!VPN)r=['no','túnel IPsec Matriz↔Filial fora do ar'];
+  else{const p=POL.find(p=>p.on&&p.v.includes(v)&&p.d.includes(k));
+   if(p){p.h++;r=['ok','permitido pela política #'+p.id+' · '+p.n+(far?' · via VPN · 31 ms':' · 3 ms')]}else r=['no','bloqueado por negação implícita (VLAN '+v+' → '+k.toUpperCase()+')']}}
+ FWL.unshift(new Date().toLocaleTimeString('pt-BR')+' '+d.id+' '+(ip||'-')+' → '+k+' '+(r[0]==='ok'?'ACCEPT':'DENY'));FWL.length=Math.min(FWL.length,12);
+ $('#to').insertAdjacentHTML('afterbegin','<div class="'+r[0]+'">'+(r[0]==='ok'?'✔ ':'✖ ')+lb+': '+r[1]+'</div>')}
+function pcT(){const d=DEV.find(x=>x.id===CUR),v=vlanOf(d),ip=lease(d);
+ pop('Testes de rede · '+d.id,'<div class="ctl"><label>PC:</label><select onchange="CUR=this.value;pcT()">'+DEV.map(x=>'<option '+(x.id===CUR?'selected':'')+'>'+x.id+'</option>').join('')+'</select><span class="chip">porta '+d.port+' · VLAN '+(v||'—')+' · '+(ip||'sem IP')+'</span></div><div class="ctl">'+TS.map((t,i)=>'<button onclick="test('+i+')">'+t[0]+'</button>').join('')+'</div><div id="to" class="ser"></div>')}
+function mv(id,p){DEV.find(d=>d.id===id).port=+p;eq('sw')}
+function eqb(tab){const N={sw:'Switch',fw:'Firewall',sv:'Servidores',aws:'VPN e AWS'};let h='<div class="ctl">'+Object.keys(N).map(k=>'<button class="'+(k===tab?'sel':'')+'" onclick="eq(\''+k+'\')">'+N[k]+'</button>').join('')+'</div>';
+ if(tab==='sw'){const m=SITE==='M';h+='<div class="ctl"><button onclick="SITE=\'M\';eq(\'sw\')" class="'+(m?'sel':'')+'">Matriz</button><button onclick="SITE=\'F\';eq(\'sw\')" class="'+(m?'':'sel')+'">Filial</button><span class="mu">Cisco 24 portas · porta 24 em trunk para o firewall (porta A)</span></div><div class="pg">';
+  for(let p=1;p<=24;p++){const dv=DEV.find(d=>d.s===SITE&&d.port===p),v=p===24?'T':p<=3?(m?3:0):p<=7?5:p<=10?8:p===11?10:0;
+   h+='<div class="pt" style="border-color:'+(v==='T'?'#fff':VC[v]||'#2a3d63')+';opacity:'+(dv||p===24||p===11||(m&&p===1)?1:.45)+'"><b>'+p+'</b><small>'+(p===24?'trunk → FW':dv?dv.id:p===11?'roteador IoT':m&&p===1?'ESXi':'livre')+'</small></div>'}
+  h+='</div><table><tr><th>Equipamento</th><th>Cabo na porta</th><th>VLAN · IP</th></tr>'+DEV.filter(d=>d.s===SITE).map(d=>{const used=DEV.filter(x=>x.s===SITE&&x!==d).map(x=>x.port);let o='';for(let p=2;p<=10;p++)if(!used.includes(p))o+='<option value="'+p+'" '+(p===d.port?'selected':'')+'>Porta '+p+'</option>';
+   return '<tr><td>'+d.id+'</td><td><select onchange="mv(\''+d.id+'\',this.value)">'+o+'</select></td><td>VLAN '+(vlanOf(d)||'—')+' · '+(lease(d)||'sem IP')+'</td></tr>'}).join('')+'</table><p class="mu">Troque o cabo de um PC e rode os testes: o IP e as regras do firewall mudam com a VLAN da porta.</p>'}
+ else if(tab==='fw')h+='<p class="mu">FortiGate 40F · VDOM elo5system · LAN: porta A (trunk) · WAN: porta 3, saída pela rede do SENAI · DHCP no FW (VLANs 5 e 8) · reservas por MAC (VLANs 3 e 10)</p><table>'+POL.map(p=>'<tr><td><input type="checkbox" '+(p.on?'checked':'')+' onchange="POL['+(p.id-1)+'].on=this.checked;eq(\'fw\')"></td><td>#'+p.id+'</td><td>'+p.n+'</td><td class="mu">'+p.h+' acertos</td></tr>').join('')+'<tr><td></td><td>#0</td><td>Negação implícita</td><td></td></tr></table><h3>Log de tráfego</h3><pre class="ser">'+(FWL.join('\n')||'—')+'</pre>';
+ else if(tab==='sv')h+='<table><tr><th>Servidor (VLAN 3)</th><th>IP reservado por MAC</th><th>Função</th></tr><tr><td>ESXi</td><td>172.23.46.5</td><td>hipervisor · painel web 443 só para a VLAN TI</td></tr><tr><td>AD · Windows Server 2025</td><td>172.23.46.10</td><td>domínio, OUs, arquivos compartilhados</td></tr><tr><td>Debian 12</td><td>172.23.46.15</td><td>Mosquitto (MQTT 1883), API Node.js e site de logs</td></tr><tr><td>Roteador Wi-Fi IoT</td><td>WAN 172.23.46.98/30</td><td>NAT · LAN 172.20.10.0/28 (VLAN 10)</td></tr></table>';
+ else h+='<p>Túneis IPsec (IKE UDP 500/4500 e ESP): <b class="'+(VPN?'ok':'no')+'">'+(VPN?'2 de 2 ativos':'fora do ar')+'</b></p><p class="mu">VPC 10.20.0.0/16 (simulada) · sub-rede pública 10.20.0.0/24 sem recursos expostos · privada 10.20.1.0/24 · endpoint privado → banco NoSQL (DynamoDB)</p><h3>Tabela eventos · '+DB.length+' itens</h3><table>'+(DB.slice(0,8).map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="mu">'+r[2]+'</td></tr>').join('')||'<tr><td>sem itens ainda</td></tr>')+'</table><p class="mu">Outras tabelas: usuarios_cartoes · leituras_clima</p>';
+ return h}
+function eq(tab){pop('Sala do rack · Equipamentos',eqb(tab),tab==='aws'?()=>eqb('aws'):null)}
+function vpnT(){VPN=VPN?0:1;document.querySelectorAll('.vpn').forEach(e=>e.classList.toggle('off',!VPN));FWL.unshift(new Date().toLocaleTimeString('pt-BR')+' VPN IPsec '+(VPN?'restabelecida':'FORA DO AR'));renderTb()}
+function resetInfra(){initInfra();document.querySelectorAll('.vpn').forEach(e=>e.classList.remove('off'));closePop();renderTb()}
+// cena da infra
+const IS=document.createElement('section');IS.id='Linfra';IS.className='pn scene';document.body.insertBefore(IS,$('footer'));
+const FLN=[['1º andar · TI','#b58cff'],['2º andar · Colaboradores','#4aa8ff'],['3º andar · Servidores','#19d3b0']];
+function bld(ox,oy,id,name,f3){const q=(x,y,z=0)=>[ox+(x-y)*44,oy+(x+y)*22-z],pp=a=>a.map(p=>q(...p).map(n=>n.toFixed(1)).join(',')).join(' ');
+ let s='<text x="'+ox+'" y="'+(oy-205)+'" text-anchor="middle" class="bt">'+name+'</text>';
+ for(let f=0;f<3;f++){const z0=f*60,z1=z0+56,c=FLN[f][1],t=q(1.5,3,z0+30);
+  s+='<g class="flr" data-b="'+id+'" data-f="'+f+'"><polygon points="'+pp([[0,3,z0],[3,3,z0],[3,3,z1],[0,3,z1]])+'" fill="'+c+'33" stroke="'+c+'"/><polygon points="'+pp([[3,0,z0],[3,3,z0],[3,3,z1],[3,0,z1]])+'" fill="'+c+'1a" stroke="'+c+'"/><polygon points="'+pp([[0,0,z1],[3,0,z1],[3,3,z1],[0,3,z1]])+'" fill="'+c+'22" stroke="'+c+'"/><text x="'+t[0]+'" y="'+t[1]+'" text-anchor="middle" class="ft">'+(f===2?f3:FLN[f][0])+'</text></g>'}
+ return s}
+IS.innerHTML='<svg id="iv" viewBox="0 0 800 620" style="width:100%;height:100%"><g id="cl" style="cursor:pointer"><rect x="290" y="55" width="220" height="76" rx="38" fill="#17244a" stroke="#19d3b0" stroke-width="2"/><text x="400" y="88" text-anchor="middle" class="bt">AWS</text><text x="400" y="110" text-anchor="middle" class="ft">VPC · endpoint · banco NoSQL</text></g><path id="vm" class="vpn" d="M210 316 Q 215 130 300 105"/><path class="vpn" d="M590 316 Q 585 130 500 105"/><path class="vpn" d="M342 346 L458 346"/><text x="400" y="338" text-anchor="middle" class="ft">VPN IPsec Matriz ↔ Filial</text>'+bld(210,430,'M','Matriz','3º andar · Servidores e rack')+bld(590,430,'F','Filial','3º andar · Sala técnica')+'<text x="400" y="600" text-anchor="middle" class="ft" fill="#93a7cd">Clique em um andar ou na nuvem AWS · o 3º andar abre switch, firewall e servidores</text></svg>';
+$('#iv').onclick=e=>{const f=e.target.closest('.flr');if(f){const b=f.dataset.b,n=+f.dataset.f;SITE=b;if(n===2)eq('sw');else{CUR=DEV.find(x=>x.s===b&&x.fl===n).id;pcT()}}else if(e.target.closest('#cl'))eq('aws')};
+function infraPulse(){const p=$('#vm'),v=$('#iv');if(!p||!v||!VPN)return;const c=document.createElementNS('http://www.w3.org/2000/svg','circle'),a=document.createElementNS('http://www.w3.org/2000/svg','animateMotion');c.setAttribute('r',5);c.setAttribute('fill','#fff');a.setAttribute('dur','1.3s');a.setAttribute('path',p.getAttribute('d'));c.appendChild(a);v.appendChild(c);setTimeout(()=>c.remove(),1400)}
+const _fl=flow;flow=function(){_fl();infraPulse()};
+const _pb=pub;pub=function(t,y,g,c,m){_pb(t,y,g,c,m);if(!/sistema|admin/.test(t)){ser(t,y);POL[7].h++;if(VPN&&POL[6].on&&POL[7].on){POL[6].h++;DB.unshift([new Date().toLocaleTimeString('pt-BR'),t,JSON.stringify(y)]);if(DB.length>40)DB.pop()}}};
+// menus e camadas
+let LAY='infra';
+const MN=()=>LAY==='iot'?[['Cenários',popSC],[auto?'Automático: ligado':'Automático: desligado',runAuto],['ESP Porta · Console',()=>espC('porta')],['ESP Porta · Sensores',()=>espS('porta')],['ESP Rack · Console',()=>espC('rack')],['ESP Rack · Sensores',()=>espS('rack')],[snd?'Som: ligado':'Som: desligado',()=>{snd=!snd;if(!snd)clearInterval(bt)}],['Reiniciar',resetSim]]:[['Equipamentos',()=>eq('sw')],['Testes de rede',pcT],[VPN?'Derrubar VPN':'Restabelecer VPN',vpnT],['Reiniciar',resetInfra]];
+function renderTb(){$('#tb').innerHTML=MN().map((m,i)=>'<button data-i="'+i+'">'+m[0]+'</button>').join('');document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.l===LAY))}
+$('#tb').onclick=e=>{const b=e.target.closest('button');if(b){MN()[+b.dataset.i][1]();renderTb()}};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)layer(b.dataset.l)};
+function layer(l){LAY=l;document.body.classList.toggle('infra',l==='infra');closePop();renderTb()}
+layer('infra');
+
+// ===== v2.1: desktop, andares, switch, salas, ligações =====
+const cd=()=>DEV.find(x=>x.id===CUR),SITES=[['logs.elo5.local','deb'],['esxi.elo5.local','esxi'],['fw.elo5.local','fw'],['www.exemplo.com.br','net']],MAP={gateway:'gw',ad:'ad',esxi:'esxi',debian:'deb',fw:'fw',internet:'net',filial:'rem',matriz:'rem'};
+function ev(d,k){const v=vlanOf(d),ip=lease(d);if(!v)return[0,'porta sem VLAN: sem rede'];if(!ip)return[0,'sem IP: a VLAN '+v+' usa reserva por MAC e este equipamento não está cadastrado'];
+ const far=(d.s==='F'&&['ad','esxi','deb'].includes(k))||k==='rem';if(far&&!VPN)return[0,'túnel IPsec Matriz↔Filial fora do ar'];
+ const p=POL.find(p=>p.on&&p.v.includes(v)&&p.d.includes(k));FWL.unshift(new Date().toLocaleTimeString('pt-BR')+' '+d.id+' '+ip+' → '+k+' '+(p?'ACCEPT':'DENY'));FWL.length=Math.min(FWL.length,12);
+ if(!p)return[0,'bloqueado pelo firewall (negação implícita, VLAN '+v+' → '+k.toUpperCase()+')'];p.h++;return[1,'política #'+p.id+(far?' · via VPN':'')]}
+const err=m=>'<p class="no">✖ Não foi possível concluir: '+m+'</p>';
+const PG={deb:()=>'<b>Site de logs · Rack Matrix</b><table><tr><th>Hora</th><th>Evento</th></tr>'+(DB.slice(0,5).map(r=>'<tr><td>'+r[0]+'</td><td class="mu">'+r[1]+'</td></tr>').join('')||'<tr><td>sem eventos ainda</td></tr>')+'</table>',
+ esxi:()=>'<b>ESXi Host Client</b><table><tr><td>AD · Windows Server 2025</td><td class="ok">ligada</td></tr><tr><td>Debian 12 · Mosquitto + API</td><td class="ok">ligada</td></tr></table>',
+ fw:()=>'<b>FortiGate 40F · políticas</b><table>'+POL.slice(0,5).map(p=>'<tr><td>#'+p.id+'</td><td>'+p.n+'</td><td class="mu">'+p.h+'</td></tr>').join('')+'</table>',
+ net:()=>'<b>Página carregada</b><p class="mu">Filtro web ativo: só categorias liberadas.</p>'};
+function win(t,b){const w=$('#wn');w.style.display='block';w.innerHTML='<h4>'+t+'<span style="cursor:pointer" onclick="$(\'#wn\').style.display=\'none\'">✕</span></h4><div class="b">'+b+'</div>'}
+function app(a){const d=cd(),ti=d.fl===0;
+ if(a==='files'){const r=ev(d,'ad');win('Arquivos · AD',r[0]?'<p>📁 AD › '+(ti?'TI · Colaboradores · Servidores':'Colaboradores › colab.'+d.n)+'</p><p class="mu">Permissões por usuário e por setor ('+r[1]+')</p>':err(r[1]))}
+ else if(a==='nav')win('Navegador','<div class="ctl"><select id="ns">'+SITES.map((x,i)=>'<option value="'+i+'">'+x[0]+'</option>').join('')+'</select><button onclick="go()">Ir</button></div><div id="np" class="mu">Escolha um endereço e clique em Ir.</div>');
+ else if(a==='rem'){const t=DEV.find(x=>x.s!==d.s&&x.fl===0),r=ev(d,'rem');win('Acesso remoto · '+t.id,r[0]?'<pre class="ser">Conectado por RDP 3389 pela VPN ('+r[1]+')\nÁrea de trabalho de '+t.id+' · '+lease(t)+'</pre>':err(r[1]))}
+ else win('Prompt de comando','<div id="co" class="ser" style="height:190px"></div><input id="ci" style="width:100%;background:#080e20;color:#dbe6f5;border:1px solid #2a7391;padding:6px" placeholder="ping gateway | ad | esxi | debian | fw | internet | filial · ipconfig" onkeydown="if(event.key===\'Enter\'){cmd(this.value);this.value=\'\'}">')}
+function go(){const k=SITES[+$('#ns').value][1],r=ev(cd(),k);$('#np').innerHTML=r[0]?PG[k]()+'<p class="mu">Permitido · '+r[1]+'</p>':err(r[1])}
+function cmd(c){const a=c.trim().split(/\s+/),d=cd();let o='> '+c+'\n';if(a[0]==='ipconfig')o+='IPv4 '+(lease(d)||'sem IP')+' · VLAN '+(vlanOf(d)||'—');
+ else if(a[0]==='ping'){const k=MAP[a[1]];if(!k)o+='destino desconhecido';else{const r=ev(d,k);o+=r[0]?'Resposta de '+a[1]+': tempo=3 ms ('+r[1]+')':'Esgotado o tempo limite: '+r[1]}}else o+='comando não reconhecido';$('#co').textContent+=o+'\n'}
+function pcT(){const d=cd(),v=vlanOf(d),ip=lease(d),ti=d.fl===0,dom=ev(d,'ad')[0],ic=ti?[['📁','Arquivos','files'],['🌐','Navegador','nav'],['🔗','Acesso remoto','rem'],['⌨️','Prompt','cmd']]:[['📁','Arquivos','files'],['🌐','Navegador','nav'],['⌨️','Prompt','cmd']];
+ pop('Área de trabalho · '+d.id,'<div class="dk">'+ic.map((a,i)=>'<div class="ic" style="left:12px;top:'+(12+i*84)+'px" onclick="app(\''+a[2]+'\')"><i>'+a[0]+'</i>'+a[1]+'</div>').join('')+'<div id="wn" class="wn" style="display:none"></div><div class="tk"><b>ELO5</b><span>'+(ti?'ti':'colab')+'.'+d.n+'@'+(dom?'elo5.local':'PC local (sem domínio)')+'</span><span class="'+(ip?'ok':'no')+'">'+(ip?'IP '+ip:'sem IP')+'</span><span>VLAN '+(v||'—')+' · porta '+d.port+'</span><span style="flex:1"></span><select onchange="CUR=this.value;pcT()">'+DEV.map(x=>'<option '+(x.id===CUR?'selected':'')+'>'+x.id+'</option>').join('')+'</select></div></div>');$('#pop').style.width='min(1000px,95vw)'}
+// interior do andar
+function floor(b,n){const L=DEV.filter(d=>d.s===b&&d.fl===n),q=(x,y,z=0)=>[400+(x-y)*40,70+(x+y)*20-z],pp=a=>a.map(p=>q(...p).map(v=>v.toFixed(0)).join(',')).join(' ');
+ let s='<svg viewBox="0 0 800 340" style="width:100%"><polygon points="'+pp([[0,0],[6,0],[6,4],[0,4]])+'" fill="#0f1a30" stroke="#2a3d63"/><polygon points="'+pp([[0,0,0],[6,0,0],[6,0,70],[0,0,70]])+'" fill="#0e182e" stroke="#2f4470"/><polygon points="'+pp([[0,0,0],[0,4,0],[0,4,70],[0,0,70]])+'" fill="#0b1427" stroke="#2f4470"/>';
+ L.forEach((d,i)=>{const x=.8+(i%3)*1.8,y=.9+Math.floor(i/3)*1.8,v=vlanOf(d),c=VC[v]||'#ff5d6c',m=q(x+.5,y+.5,0);
+  s+='<g style="cursor:pointer" onclick="CUR=\''+d.id+'\';pcT()"><polygon points="'+pp([[x,y,26],[x+1,y,26],[x+1,y+1,26],[x,y+1,26]])+'" fill="#1b2a47" stroke="'+c+'"/><polygon points="'+pp([[x+.15,y+.5,26],[x+.85,y+.5,26],[x+.85,y+.5,52],[x+.15,y+.5,52]])+'" fill="#06101f" stroke="'+c+'" stroke-width="2"/><text x="'+m[0]+'" y="'+(m[1]-62)+'" text-anchor="middle" class="ft">'+d.id+'</text><text x="'+m[0]+'" y="'+(m[1]+12)+'" text-anchor="middle" class="ft" fill="'+c+'">VLAN '+(v||'—')+' · '+(lease(d)||'sem IP')+'</text></g>'});
+ const pc=q(5.4,3.6);s+='<rect x="'+(pc[0]-50)+'" y="'+(pc[1]-8)+'" width="100" height="22" rx="4" fill="#111c3c" stroke="#fff"/><text x="'+pc[0]+'" y="'+(pc[1]+7)+'" text-anchor="middle" class="ft">Patch panel ➜ switch</text></svg>';
+ pop((n?'2º andar · Colaboradores':'1º andar · TI')+' · '+(b==='M'?'Matriz':'Filial'),s+'<p class="mu">Clique em um PC para abrir a área de trabalho. Troque o cabo no switch (3º andar) e volte aqui: VLAN e IP mudam.</p>')}
+// sala do rack (3º andar)
+function roomSvg(){const M=SITE==='M',q=(x,y,z=0)=>[400+(x-y)*34,70+(x+y)*17-z],pp=a=>a.map(p=>q(...p).map(v=>v.toFixed(0)).join(',')).join(' ');
+ const bx=(x,y,w,d,h,c,t)=>'<polygon points="'+pp([[x,y+d,0],[x+w,y+d,0],[x+w,y+d,h],[x,y+d,h]])+'" fill="'+c+'55" stroke="'+c+'"/><polygon points="'+pp([[x+w,y,0],[x+w,y+d,0],[x+w,y+d,h],[x+w,y,h]])+'" fill="'+c+'33" stroke="'+c+'"/><polygon points="'+pp([[x,y,h],[x+w,y,h],[x+w,y+d,h],[x,y+d,h]])+'" fill="'+c+'66" stroke="'+c+'"/><text x="'+q(x+w/2,y+d,h+8)[0]+'" y="'+q(x+w/2,y+d,h+8)[1]+'" text-anchor="middle" class="ft">'+t+'</text>';
+ return '<svg viewBox="0 0 800 300" style="width:100%"><polygon points="'+pp([[0,0],[8,0],[8,5],[0,5]])+'" fill="#0f1a30" stroke="#2a3d63"/>'+bx(1,1,1.2,1.2,70,'#19d3b0','Firewall 40F')+bx(2.6,1,1.2,1.2,50,'#4aa8ff','Switch Cisco')+(M?bx(4.2,1,1.2,1.2,90,'#b58cff','Servidor ESXi'):'')+bx(6,1.2,1,1,35,'#ffb347','Roteador IoT')+bx(6.2,3,.8,.8,18,'#e8eef8','ESP32 '+(M?'da sala':'da filial'))+'</svg>'}
+eq=function(tab){const f=()=>roomSvg()+eqb(tab);pop('Sala do rack · '+(SITE==='M'?'Matriz':'Filial'),f(),tab==='aws'?f:null)};
+// switch visto de perto, com cabos
+function swSvg(){const m=SITE==='M',info=p=>{const dv=DEV.find(d=>d.s===SITE&&d.port===p);return p===24?['#fff','FW porta A (trunk)']:dv?[VC[vlanOf(dv)]||'#ff5d6c',dv.id]:p===11?[VC[10],'Roteador IoT']:(m&&p===1)?[VC[3],'ESXi']:null};
+ let s='<svg viewBox="0 0 760 300" style="width:100%"><rect x="6" y="8" width="748" height="64" rx="8" fill="#0b1428" stroke="#6f93c9"/><text x="16" y="24" class="ft">Cisco · 24 portas · '+(m?'Matriz':'Filial')+'</text>';
+ for(let p=1;p<=24;p++){const x=16+(p-1)*30,y=34,i=info(p),v=p===24?'T':p<=3?(m?3:0):p<=7?5:p<=10?8:p===11?10:0;
+  s+='<rect x="'+x+'" y="'+y+'" width="24" height="26" rx="3" fill="#111c3c" stroke="'+(v==='T'?'#fff':VC[v]||'#2a3d63')+'" stroke-width="2"/><circle cx="'+(x+19)+'" cy="'+(y+5)+'" r="2.5" fill="'+(i?'#19d3b0':'#33415f')+'"/><text x="'+(x+3)+'" y="'+(y+20)+'" class="ft">'+p+'</text>';
+  if(i){const ly=130+(p%5)*34;s+='<path d="M'+(x+12)+' '+(y+26)+' C '+(x+12)+' '+(y+70)+' '+(x+12)+' '+(ly-40)+' '+(x+12)+' '+ly+'" fill="none" stroke="'+i[0]+'" stroke-width="2.5"/><text x="'+(x+12)+'" y="'+(ly+13)+'" text-anchor="middle" class="ft" fill="'+i[0]+'">'+i[1]+'</text>'}}
+ return s+'</svg>'}
+const _e2=eqb;eqb=function(t){let h=_e2(t);if(t==='sw')h=h.replace(/<div class="pg">.*?<\/div><table>/s,swSvg()+'<table>');return h};
+// ligações das ESPs
+function wire(k){const R=k==='rack',L=R?[['HC-SR04','TRIG 5 · ECHO 18'],['Slide switch (MC-38)','GPIO 4'],['DHT22','dados'],['RC522 (NFC)','SPI'],['LED verde','GPIO'],['LED vermelho','GPIO']]:[['RC522 (NFC)','SPI'],['Botão de saída','GPIO'],['PIR (sobre a porta)','GPIO'],['LED verde','GPIO'],['LED vermelho','GPIO']],cl=['#ff5d6c','#4aa8ff','#f5b942','#19d3b0','#b58cff','#e8eef8'];
+ let s='<svg viewBox="0 0 760 230" style="width:100%"><rect x="310" y="14" width="140" height="200" rx="10" fill="#0a0f1c" stroke="#6f93c9"/><text x="380" y="40" text-anchor="middle" class="bt">ESP32</text><text x="380" y="57" text-anchor="middle" class="ft">'+(R?'dentro da case':'ao lado da porta')+'</text>';
+ L.forEach((a,i)=>{const left=i%2===0,y=16+Math.floor(i/2)*68,x=left?20:540,c=cl[i%6];
+  s+='<rect x="'+x+'" y="'+y+'" width="200" height="44" rx="8" fill="#111c3c" stroke="'+c+'"/><text x="'+(x+10)+'" y="'+(y+19)+'" class="ft">'+a[0]+'</text><text x="'+(x+10)+'" y="'+(y+34)+'" class="ft" fill="#93a7cd">'+a[1]+'</text><path d="M'+(left?x+200:x)+' '+(y+22)+' L'+(left?310:450)+' '+(75+i*20)+'" stroke="'+c+'" stroke-width="2" fill="none"/>'});
+ return s+'</svg>'}
+$('#iv').onclick=e=>{const f=e.target.closest('.flr');if(f){const b=f.dataset.b,n=+f.dataset.f;SITE=b;if(n===2)eq('sw');else floor(b,n)}else if(e.target.closest('#cl'))eq('aws')};
+</script></body></html>
