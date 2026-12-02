@@ -27,6 +27,9 @@ const sim = criarSimulacao({
 const iot = montarIot({ sim, alertBox });
 publicarMqtt = iot.publicar;
 
+// pré-popula a sala para ver os NPCs de cara (comente para começar vazio)
+for (const id of ['mar', 'and', 'adr', 'tha', 'pac']) sim.entrarCarona(id);
+
 const u8 = carregar();
 if (u8) {
   try {

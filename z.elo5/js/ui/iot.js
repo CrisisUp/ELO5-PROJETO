@@ -14,6 +14,11 @@ const NOS_REDE = [
   ['Banco de dados', 'AWS (simulado no Docker)'],
 ];
 
+const POS_INICIAL = {
+  mar:[1.8,9.0], and:[3.0,9.0], adr:[4.2,9.0],
+  tha:[1.8,8.2], pac:[3.0,8.2], cri:[4.2,8.2],
+};
+
 export function montarIot({ sim, alertBox }) {
   // ---- cadeia de rede ----
   const ch = byId('ch');
@@ -190,7 +195,70 @@ export function montarIot({ sim, alertBox }) {
   const sv = byId('sv');
   if (sv) sv.innerHTML = cenaSvg();
 
-  return { publicar };
+  // avatares
+  const AV = {};
+  function criarAvatares() {
+    if (!sv) return;
+    let grupo = sv.querySelector('#av');
+    if (!grupo) {
+      grupo = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      grupo.setAttribute('id', 'av');
+      sv.appendChild(grupo);
+    }
+    Object.entries(PESSOAS).forEach(([id, p]) => {
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('data-avatar', id);
+      g.setAttribute('style', 'cursor:pointer;transition:opacity .2s');
+      g.innerHTML =
+        `<ellipse rx="13" ry="6" fill="#0006"/>` +
+        `<rect x="-8" y="-40" width="16" height="30" rx="8" fill="${p.c}"/>` +
+        `<circle cy="-46" r="9" fill="#f2d3b3"/>` +
+        `<text class="nm" y="-62" text-anchor="middle">${p.n}</text>`;
+      g.addEventListener('click', () => { sel = id; marcar(); });
+      grupo.appendChild(g);
+      const [x, y] = POS_INICIAL[id] || [2, 8.5];
+      AV[id] = { g, x, y, tx: x, ty: y, r: null, on: false };
+      renderAvatar(id);
+    });
+  }
+  function renderAvatar(id) {
+    const a = AV[id];
+    if (!a) return;
+    const [sx, sy] = projetar(a.x, a.y, 0);
+    a.g.setAttribute('transform', `translate(${sx.toFixed(1)},${sy.toFixed(1)})`);
+    a.g.style.opacity = a.on ? '1' : '0';
+  }
+  function moverPara(id, x, y) {
+    const a = AV[id];
+    if (!a) return Promise.resolve();
+    a.tx = x; a.ty = y;
+    return new Promise((r) => { a.r = r; });
+  }
+  let ultimoT = performance.now();
+  let rafId = null;
+  function loop(t) {
+    const dt = Math.min(0.05, (t - ultimoT) / 1000);
+    ultimoT = t;
+    for (const id in AV) {
+      const a = AV[id];
+      if (!a.on) continue;
+      const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy), sp = 2.6 * dt;
+      if (d > sp) { a.x += (dx/d)*sp; a.y += (dy/d)*sp; }
+      else { a.x = a.tx; a.y = a.ty; if (a.r) { const f = a.r; a.r = null; f(); } }
+      renderAvatar(id);
+    }
+    rafId = requestAnimationFrame(loop);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (rafId) { cancelAnimationFrame(rafId); rafId = null; } }
+    else if (!rafId) { ultimoT = performance.now(); rafId = requestAnimationFrame(loop); }
+  });
+
+
+  if (typeof criarAvatares === 'function') criarAvatares();
+  render();
+  if (typeof loop === 'function') rafId = requestAnimationFrame(loop);
+  return { publicar, avatares: AV, moverPara };
 }
 
 // ---------- cena isométrica ----------
